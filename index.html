@@ -3,106 +3,110 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mr AI Video Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MR AI VIDEO STUDIO</title>
 <style>
-body {
-  margin: 0;
-  padding: 20px;
-  background: #090d18;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-h1 { color: #8b5cf6; text-align: center; }
-.card {
-  background: #171e30;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 20px;
-}
-label { display: block; margin: 15px 0 8px; }
-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  background: #252e43;
-  color: white;
-  border-radius: 8px;
-}
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 20px;
-  background: #8b5cf6;
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  font-size: 17px;
-}
-.preview {
-  width: 100%;
-  max-height: 300px;
-  margin-top: 15px;
-  border-radius: 10px;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#090d18;color:white;font-family:Arial,sans-serif}
+h1{text-align:center;color:#a78bfa;font-size:27px}
+.sub{text-align:center;color:#aab3c5}
+.card{background:#171e30;padding:19px;border-radius:15px;margin:18px 0}
+h2{font-size:20px;color:#c4b5fd}
+label{display:block;margin:15px 0 8px}
+input,textarea,select{width:100%;padding:13px;background:#252e43;color:white;border:1px solid #46516a;border-radius:8px}
+textarea{min-height:100px;resize:vertical}
+button{padding:14px;border:0;border-radius:9px;background:#8b5cf6;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{font-size:13px;padding:12px}
+.active{background:#6d45d9}
+.panel{display:none}
+.panel.activePanel{display:block}
+.preview{width:100%;max-height:300px;margin-top:15px;border-radius:10px;display:none}
+.generate{width:100%;margin-top:18px}
+.note{font-size:13px;color:#aab3c5;line-height:1.6}
+#status{color:#fbbf24;margin-top:15px;line-height:1.5}
 </style>
 </head>
 <body>
 
 <h1>MR AI VIDEO STUDIO</h1>
-<p style="text-align:center">
-AI Video & Character Replacement Studio
-</p>
+<p class="sub">Create your imagination with AI</p>
 
 <div class="card">
-<h2>Upload Original Video</h2>
-<label>Select your video</label>
-<input type="file" id="video" accept="video/*">
-
-<video id="preview" class="preview" controls
-style="display:none"></video>
+<h2>Choose AI Studio</h2>
+<div class="tabs">
+<button class="active" onclick="showTab('text',this)">Text to Video</button>
+<button onclick="showTab('image',this)">Image to Video</button>
+<button onclick="showTab('character',this)">Character Replace</button>
+</div>
 </div>
 
-<div class="card">
-<h2>Upload AI Character</h2>
-<label>Select character image</label>
-<input type="file" id="character" accept="image/*">
-
-<img id="imagePreview" class="preview"
-style="display:none">
+<div class="card panel activePanel" id="text">
+<h2>Text to Video</h2>
+<label>Describe your video</label>
+<textarea id="prompt" placeholder="Example: A man walking in a beautiful rainy city, cinematic lighting..."></textarea>
+<label>Video Quality</label>
+<select id="quality">
+<option>Standard</option>
+<option>High Quality</option>
+</select>
+<button class="generate" onclick="checkEngine()">Generate Video</button>
 </div>
 
-<div class="card">
-<h2>Video Settings</h2>
-<label>Character Replacement</label>
-<select id="mode">
+<div class="card panel" id="image">
+<h2>Image to Video</h2>
+<label>Upload your image</label>
+<input type="file" accept="image/*" id="imageFile">
+<img id="imagePreview" class="preview">
+<label>Describe the movement</label>
+<textarea placeholder="Example: Make the person smile and slowly turn towards camera..."></textarea>
+<button class="generate" onclick="checkEngine()">Generate Video</button>
+</div>
+
+<div class="card panel" id="character">
+<h2>Character Replacement</h2>
+<label>Upload Original Video</label>
+<input type="file" accept="video/*" id="videoFile">
+<video id="videoPreview" class="preview" controls></video>
+<label>Upload AI Character Photo</label>
+<input type="file" accept="image/*" id="characterFile">
+<img id="characterPreview" class="preview">
+<label>Replacement Mode</label>
+<select id="replaceMode">
 <option>Full Character Replacement</option>
 <option>Face Replacement</option>
 </select>
+<button class="generate" onclick="checkEngine()">Replace Character</button>
+</div>
 
-<button disabled>AI Engine Not Connected Yet</button>
-<p>Connect an AI processing engine to generate your video.</p>
+<div class="card">
+<h2>Generation Status</h2>
+<p id="status">Your AI Studio is ready. Connect an AI engine to generate videos.</p>
+<p class="note">Video generation requires a connected AI processing backend. Upload previews work locally on your device.</p>
 </div>
 
 <script>
-document.getElementById("video").onchange = function() {
- const file = this.files[0];
- if(file) {
-  const preview = document.getElementById("preview");
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
- }
-};
-
-document.getElementById("character").onchange = function() {
- const file = this.files[0];
- if(file) {
-  const preview = document.getElementById("imagePreview");
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
- }
-};
+function showTab(id,button){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('activePanel'));
+document.getElementById(id).classList.add('activePanel');
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+document.getElementById('status').textContent='Selected: '+button.textContent;
+}
+function previewFile(input,preview){
+input.addEventListener('change',function(){
+if(this.files[0]){
+preview.src=URL.createObjectURL(this.files[0]);
+preview.style.display='block';
+}
+});
+}
+previewFile(document.getElementById('imageFile'),document.getElementById('imagePreview'));
+previewFile(document.getElementById('videoFile'),document.getElementById('videoPreview'));
+previewFile(document.getElementById('characterFile'),document.getElementById('characterPreview'));
+function checkEngine(){
+document.getElementById('status').textContent='AI Engine is not connected yet. Your files are selected, but video generation needs a backend.';
+}
 </script>
-
 </body>
 </html>
