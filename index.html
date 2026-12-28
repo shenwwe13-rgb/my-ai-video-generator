@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr AI Video Studio</title>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #090d18;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+h1 { color: #8b5cf6; text-align: center; }
+.card {
+  background: #171e30;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+label { display: block; margin: 15px 0 8px; }
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  background: #252e43;
+  color: white;
+  border-radius: 8px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 20px;
+  background: #8b5cf6;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  font-size: 17px;
+}
+.preview {
+  width: 100%;
+  max-height: 300px;
+  margin-top: 15px;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+<h1>MR AI VIDEO STUDIO</h1>
+<p style="text-align:center">
+AI Video & Character Replacement Studio
+</p>
+
+<div class="card">
+<h2>Upload Original Video</h2>
+<label>Select your video</label>
+<input type="file" id="video" accept="video/*">
+
+<video id="preview" class="preview" controls
+style="display:none"></video>
+</div>
+
+<div class="card">
+<h2>Upload AI Character</h2>
+<label>Select character image</label>
+<input type="file" id="character" accept="image/*">
+
+<img id="imagePreview" class="preview"
+style="display:none">
+</div>
+
+<div class="card">
+<h2>Video Settings</h2>
+<label>Character Replacement</label>
+<select id="mode">
+<option>Full Character Replacement</option>
+<option>Face Replacement</option>
+</select>
+
+<button disabled>AI Engine Not Connected Yet</button>
+<p>Connect an AI processing engine to generate your video.</p>
+</div>
+
+<script>
+document.getElementById("video").onchange = function() {
+ const file = this.files[0];
+ if(file) {
+  const preview = document.getElementById("preview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+ }
+};
+
+document.getElementById("character").onchange = function() {
+ const file = this.files[0];
+ if(file) {
+  const preview = document.getElementById("imagePreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+ }
+};
+</script>
+
+</body>
+</html>
